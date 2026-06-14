@@ -1,0 +1,4 @@
+[submodule "IGTD"]
+	path = IGTD
+	url = https://github.com/zhuyitan/IGTD.git
+	branch = MultiChannel_Image
