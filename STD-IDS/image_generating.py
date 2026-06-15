@@ -25,12 +25,11 @@ def train_pre():
 
     # Import the example data and linearly scale each feature so that its minimum and maximum values are 0 and 1, respectively.
     data = pd.read_csv('./CICDDoS2019/train/poisoned/train_poisoned.csv', low_memory=False)
-
-    print(data.columns)
-    print(len(data.columns))
+    labels = data[' Label'].astype(int).values
+    features = data.drop(columns=[' Label'])
     # Perform min-max transformation so that the maximum and minimum values of every feature become 1 and 0, respectively.
-    norm_data = min_max_transform(data.values)
-    norm_data = pd.DataFrame(norm_data, columns=data.columns, index=data.index)
+    norm_data = min_max_transform(features.values)
+    norm_data = pd.DataFrame(norm_data, columns=features.columns, index=features.index)
 
     # Run the IGTD algorithm using (1) the Euclidean distance for calculating pairwise feature distances and pariwise pixel
     # distances and (2) the absolute function for evaluating the difference between the feature distance ranking matrix and
@@ -41,7 +40,7 @@ def train_pre():
     result_dir = './CICDDoS2019/train/results'
     os.makedirs(name=result_dir, exist_ok=True)
     table_to_image(norm_data, [num_row, num_col], fea_dist_method, image_dist_method, save_image_size,
-                max_step, val_step, result_dir, error)
+                max_step, val_step, result_dir, error, labels)
 
     # Run the IGTD algorithm using (1) the Pearson correlation coefficient for calculating pairwise feature distances,
     # (2) the Manhattan distance for calculating pariwise pixel distances, and (3) the square function for evaluating
@@ -64,11 +63,13 @@ def test_pre():
         dtype=int
     )[-1]
 
+    print(len(best_index))
+
     coordinate, _ = generate_matrix_distance_ranking(
         num_r=9,
         num_c=9,
         method='Euclidean',
-        num=78
+        num=len(best_index)
     )
 
     chunk_size = 100000
@@ -80,6 +81,10 @@ def test_pre():
             low_memory=False
         )
     ):
+        labels = chunk[' Label'].astype(int).values
+
+        chunk = chunk.drop(columns=[' Label'])
+        
         # same preprocessing as train
         norm_data = min_max_transform(chunk.values)
 
@@ -96,7 +101,8 @@ def test_pre():
             num_column=9,
             coord=coordinate,
             image_folder=image_folder,
-            file_name=f"{chunk_id}"
+            file_name=f"{chunk_id}",
+            labels=labels
         )
 
         print(f"Chunk {chunk_id} finished")
@@ -106,7 +112,7 @@ def test_pre():
     
 
 if __name__ == "__main__":
-    train_pre()
+    # train_pre()
     test_pre()
 
 

@@ -653,7 +653,8 @@ def generate_image_data_fast(
         num_column,
         coord,
         image_folder=None,
-        file_name=''
+        file_name='',
+        labels = None
 ):
     print(data.shape)
     print(index.shape)
@@ -664,8 +665,6 @@ def generate_image_data_fast(
         data = data.values
     else:
         samples = [str(i) for i in range(data.shape[0])]
-    
-    labels = data[:, -1].astype(int)
 
     if image_folder is not None:
         if not os.path.exists(image_folder):
@@ -694,6 +693,7 @@ def generate_image_data_fast(
         tasks = []
 
         for i in range(data_2.shape[0]):
+            print(f"reading row {i}")
 
             label_folder = os.path.join(
                 image_folder,
@@ -707,7 +707,7 @@ def generate_image_data_fast(
                 num_row,
                 num_column,
                 coord,
-                image_folder,
+                label_folder,
                 file_name
             ))
 
@@ -734,7 +734,7 @@ def generate_image_data_fast(
 
 
 def table_to_image(norm_d, scale, fea_dist_method, image_dist_method, save_image_size, max_step, val_step, normDir,
-                   error, switch_t=0, min_gain=0.00001):
+                   error, labels, switch_t=0, min_gain=0.00001):
     '''
     This function converts tabular data into images using the IGTD algorithm. 
 
@@ -829,7 +829,7 @@ def table_to_image(norm_d, scale, fea_dist_method, image_dist_method, save_image
                                              num_row=scale[0],
                                              num_column=scale[1],
                                              coord=coordinate,
-                                             image_folder=normDir + '/data')
+                                             image_folder=normDir + '/data', labels=labels)
 
     output = open(normDir + '/Results.pkl', 'wb')
     cp.dump(norm_d, output)
