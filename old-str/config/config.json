@@ -1,0 +1,16 @@
+{
+    "defaults" : {
+        "drop_cols" : [
+            "Flow ID",    
+            " Fwd Header Length.1",
+            " Source IP",
+            " Source Port",
+            " Destination IP",
+            " Destination Port",
+            " Timestamp",
+            "Unnamed: 0", " Inbound", "SimillarHTTP" 
+        ],
+        "chunk_size" : 50000
+    }
+    
+}
