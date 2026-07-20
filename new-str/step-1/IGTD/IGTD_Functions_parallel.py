@@ -1,3 +1,6 @@
+import matplotlib
+matplotlib.use('Agg')
+
 from scipy.stats import spearmanr, rankdata
 from scipy.spatial.distance import pdist, squareform
 
@@ -644,12 +647,18 @@ def save_image(args):
     )
 
     cv2.imwrite(filename, data_i)
-    if int(data_row // 1000) == 0:
-        print(f"{file_name}_{sample_name}_image.png saved!")
     del data_row, sample_name, num_row, num_column, coord, image_folder, file_name
     del data_i
     del filename
     gc.collect()
+
+
+def save_image_npy(args):
+    data_row, sample_name, num_row, num_column, coord, image_folder, file_name = args
+    data_i = np.full((num_row, num_column), 255, dtype=np.uint8)
+    data_i[coord] = data_row
+    filename = os.path.join(image_folder, f"{file_name}_{sample_name}.npy")
+    np.save(filename, data_i)
 
 def generate_image_data_fast(
         data,
@@ -683,7 +692,6 @@ def generate_image_data_fast(
     data_2 = 255 - (data_2 - min_v) / (max_v - min_v) * 255
     data_2 = data_2.astype(np.uint8)
 
-    # keep original return value
     image_data = np.full(
         (num_row, num_column, data_2.shape[0]),
         255,
@@ -696,7 +704,7 @@ def generate_image_data_fast(
     if image_folder is not None:
 
         tasks = []
-        print(data_2.shape[0])
+        print(f"Total images to save: {data_2.shape[0]}")
 
         for i in range(data_2.shape[0]):
 
@@ -716,30 +724,25 @@ def generate_image_data_fast(
                 file_name
             ))
 
-        print("task appended!")
-
-        with ThreadPoolExecutor(max_workers=20) as executor:
-            executor.map(save_image, tasks)
+            if i % 5000 == 0 and i > 0:
+                print(f"Saving batch {i}...")
+                with ThreadPoolExecutor(max_workers=20) as executor:
+                    # executor.map(save_image, tasks)
+                    executor.map(save_image_npy, tasks)
+                tasks = []
+        
+        # ===== FIX: Save remaining images =====
+        if tasks:
+            print(f"Saving remaining {len(tasks)} images...")
+            with ThreadPoolExecutor(max_workers=20) as executor:
+                # executor.map(save_image, tasks)
+                executor.map(save_image_npy, tasks)
+                
+            tasks = []
     
     del tasks
     gc.collect()
     return image_data, samples
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def table_to_image(norm_d, scale, fea_dist_method, image_dist_method, save_image_size, max_step, val_step, normDir,
