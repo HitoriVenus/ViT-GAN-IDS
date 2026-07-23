@@ -269,3 +269,24 @@ results/*
 !poisond_y_pred.npy
 !poisond_y_probs.npy
 !poisond_y_true.npy
+
+
+
+
+!32x32_error_and_iteration.png
+!32x32_error_and_runtime.png
+!32x32_image_ranking.png
+!32x32_optimized_feature_ranking.png
+!32x32_original_feature_ranking.png
+!actual_training_images.png
+!error_and_iteration.png
+!error_and_runtime.png
+!image_ranking.png
+!loss_curve.png
+!new_16x16_samples.png
+!new_32x32_samples.png
+!optimized_feature_ranking.png
+!original_feature_ranking.png
+!sample_images.png
+!Screenshot 2026-07-14 095341.png
+!time_curve.png
