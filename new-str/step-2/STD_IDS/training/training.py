@@ -5,10 +5,10 @@ from torch.utils.tensorboard import SummaryWriter
 from typing import Dict, Any
 from tqdm import tqdm
 import numpy as np
-import os
+import os, gc
 from datetime import timedelta, datetime
 import copy
-
+import psutil
 
 UTC_OFFSET = 8
 # def print_path():
@@ -175,3 +175,17 @@ def train(
           + 23*' ' + '*')
     print(f"*" + 53*' ' + '*')
     print(55*'*' + '\n')
+    
+
+    # Clear GPU memory
+    del model
+    del best_state_dict
+    torch.cuda.empty_cache()
+    gc.collect()
+
+    # Force memory release to OS
+    process = psutil.Process(os.getpid())
+    process.memory_info().rss  # Just to trigger update
+
+    print(f"RAM usage: {process.memory_info().rss / 1024**3:.2f} GB")
+    print("Memory cleared")

@@ -2,12 +2,14 @@ import torch
 from training import training, data_preprocessing
 import os
 from parser.train_parser import train
-import os
+import os,gc
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 torch.manual_seed(42)
 
 if __name__ == "__main__":
+    torch.cuda.empty_cache()
+    gc.collect()
     # Set the model from command line arguments
     config = train(standalone_mode=False)
     if config == 0:
@@ -30,3 +32,11 @@ if __name__ == "__main__":
         model_config=config["model_config"],
         resume_from=config.get('saved_model_path', None)  # Pass resume path
     )
+
+    # Clear everything
+    del data_loader
+    del config
+    torch.cuda.empty_cache()
+    gc.collect()
+
+    print("Memory released")

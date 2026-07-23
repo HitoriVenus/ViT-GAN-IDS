@@ -27,6 +27,9 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 TRAIN_CSV = r"c:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-1\preprocess_pipeline\train_grouped_7.csv"
 TEST_CSV = r"c:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-1\preprocess_pipeline\test_grouped_7.csv"
 
+# TRAIN_CSV = r"c:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-1\preprocess_pipeline\train_poisoned_label_flip_7.csv"
+# TEST_CSV = r"c:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-1\preprocess_pipeline\test_grouped_7.csv"
+
 # IGTD parameters
 NUM_ROW = 16
 NUM_COL = 16

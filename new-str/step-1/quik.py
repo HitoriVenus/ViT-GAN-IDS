@@ -67,3 +67,8 @@
 #     print(f"  {pair[0]} ↔ {pair[1]}: {pair[2]:.3f}")
 
 
+import numpy as np
+img1 = np.load("clean_image.npy")
+img2 = np.load("poisoned_image.npy")
+diff = np.abs(img1 - img2).mean()
+print(f"Average pixel difference: {diff}")
