@@ -1,0 +1,6 @@
+{
+  "accuracy": 0.7286589381323549,
+  "num_samples": 1176851,
+  "model_path": "../step-2/STD_IDS/checkpoints/SimpleViT/gan/SimpleViT_BE3_BL0.9109_BA72.69.pt",
+  "data_path": "../step-1/preprocess_pipeline/val_images"
+}

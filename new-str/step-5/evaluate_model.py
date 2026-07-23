@@ -1,3 +1,6 @@
+import sys
+sys.path.append(r"C:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-2\STD_IDS")
+
 import torch
 import numpy as np
 import matplotlib.pyplot as plt
@@ -14,12 +17,12 @@ import json
 # ============================================================
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--model-path', type=str, required=True, help='Path to model checkpoint')
-parser.add_argument('--data-path', type=str, required=True, help='Path to evaluation dataset')
-parser.add_argument('--num-classes', type=int, default=7, help='Number of classes')
-parser.add_argument('--image-size', type=int, default=16, help='Image size')
-parser.add_argument('--batch-size', type=int, default=256, help='Batch size')
-parser.add_argument('--output-dir', type=str, default='./evaluation_results', help='Output directory for plots')
+parser.add_argument('--model-path', type=str, required=True)
+parser.add_argument('--data-path', type=str, required=True)
+parser.add_argument('--num-classes', type=int, default=7)
+parser.add_argument('--image-size', type=int, default=16)
+parser.add_argument('--batch-size', type=int, default=256)
+parser.add_argument('--output-dir', type=str, default='./evaluation_results')
 args = parser.parse_args()
 
 # ============================================================
@@ -30,32 +33,42 @@ DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 os.makedirs(args.output_dir, exist_ok=True)
 
 # ============================================================
-# LOAD MODEL
+# LOAD MODEL (from vit_pytorch)
 # ============================================================
 
 def load_model(model_path, num_classes, image_size):
-    import sys
-    sys.path.append(r"C:\Users\Einestein\Desktop\VIT-GAN\github\ViT-GAN-IDS\new-str\step-2\STD_IDS")
-    from model.SimpleViT import SimpleViT
+    from vit_pytorch.simple_vit import SimpleViT
+    
+    # Create model with exact checkpoint parameters
     model = SimpleViT(
         num_classes=num_classes,
         image_size=image_size,
         patch_size=1,
-        dim=128,
-        depth=4,
-        heads=8,
-        mlp_dim=256,
+        dim=64,
+        depth=1,
+        heads=4,  # This should be 4
+        mlp_dim=128,
         channels=1
-    ).to(DEVICE)
+    )
+    
+    # Force the model to use the correct heads
+    # The checkpoint shows to_qkv is 384, which is 64 * 4 * 1.5
+    # So heads=4 is correct
+    
+    model.to(DEVICE)
     
     checkpoint = torch.load(model_path, map_location=DEVICE)
-    if 'model_state_dict' in checkpoint:
-        model.load_state_dict(checkpoint['model_state_dict'])
-    else:
-        model.load_state_dict(checkpoint)
+    
+    # Load only matching keys
+    model_dict = model.state_dict()
+    filtered_dict = {k: v for k, v in checkpoint.items() if k in model_dict and model_dict[k].shape == v.shape}
+    
+    model_dict.update(filtered_dict)
+    model.load_state_dict(model_dict)
     
     model.eval()
     print(f"Model loaded from {model_path}")
+    print(f"Loaded {len(filtered_dict)}/{len(checkpoint)} layers")
     return model
 
 # ============================================================
@@ -155,7 +168,11 @@ def main():
         transforms.ToTensor()
     ])
     
-    dataset = datasets.ImageFolder(args.data_path, transform=transform)
+    # dataset = datasets.ImageFolder(args.data_path, transform=transform)
+    from training.preload_dataset import MMapNPYDataset
+
+    dataset = MMapNPYDataset(args.data_path)
+
     dataloader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False, num_workers=4)
     
     print(f"Samples: {len(dataset)}")
