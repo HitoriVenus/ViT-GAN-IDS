@@ -34,14 +34,23 @@ def train(
     best_state_dict = None
     
     if resume_from and os.path.exists(resume_from):
-        checkpoint = torch.load(resume_from)
-        model.load_state_dict(checkpoint['model_state_dict'])
-        optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
-        start_epoch = checkpoint['epoch']
-        best_loss = checkpoint['best_loss']
-        best_accuracy = checkpoint['best_accuracy']
-        best_state_dict = checkpoint['best_state_dict']
-        print(f"Resuming from epoch {start_epoch}")
+        checkpoint = torch.load(resume_from, map_location='cpu')
+        if 'model_state_dict' in checkpoint:
+            model.load_state_dict(checkpoint['model_state_dict'])
+            optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+            # Move optimizer state to the same device as model
+            for state in optimizer.state.values():
+                for k, v in state.items():
+                    if isinstance(v, torch.Tensor):
+                        state[k] = v.to(device)
+            start_epoch = checkpoint.get('epoch', 0)
+            best_loss = checkpoint.get('best_loss', np.inf)
+            best_accuracy = checkpoint.get('best_accuracy', 0.0)
+            best_state_dict = checkpoint.get('best_state_dict', None)
+            print(f"Resuming from epoch {start_epoch}")
+        else:
+            model.load_state_dict(checkpoint)
+            start_epoch = 0
 
     # setup a tensorboard writer
     dump_path = (cur_dir + "/checkpoints/" + model_name + '/' 

@@ -193,15 +193,19 @@ def train(
     
     # Load saved model if specified
     if continue_train:
-        config["model"].load_state_dict(
-            torch.load(saved_model_path, 
-                        map_location=config["device"]))
-        config["epoch"] += int(
-            saved_model_path.split("epo")[1].split('_')[0])
+        checkpoint = torch.load(saved_model_path, map_location=config["device"])
+        if 'model_state_dict' in checkpoint:
+            config["model"].load_state_dict(checkpoint['model_state_dict'])
+        else:
+            config["model"].load_state_dict(checkpoint)
+        config["saved_model_path"] = saved_model_path
+        # Don't extract epoch from filename (let training.py handle it)
     config["model_config"] += ("_bs" + str(batch_size) + "_epo" 
                                + str(config["epoch"]))
+    
     print(f"Model specified: {config['model_name']}")
     print(f"HYPERPARAMETERS spcified: {HYPERPARAMETERS}")
+    print(config)
     
     
     return config
