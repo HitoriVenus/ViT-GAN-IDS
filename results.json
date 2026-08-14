@@ -1,0 +1,11 @@
+{
+  "Clean": {
+    "accuracy": 33.33333333333333
+  },
+  "Poisoned": {
+    "accuracy": 72.86589381323549
+  },
+  "Filtered": {
+    "accuracy": 33.33333333333333
+  }
+}

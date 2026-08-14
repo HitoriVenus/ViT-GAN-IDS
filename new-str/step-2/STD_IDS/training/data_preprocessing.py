@@ -1,13 +1,7 @@
 import torch.utils.data as data
-import torchvision
-import torchvision.transforms as transforms
 from typing import Dict
-from collections import Counter
-import matplotlib.pyplot as plt
 import numpy as np
-import time
-from .npy_dataset import NPYDataset
-from .preload_dataset import PreloadedNPYDataset, MMapNPYDataset
+from .preload_dataset import MMapNPYDataset
 # Instead of:
 # trainset = torchvision.datasets.ImageFolder(root=config["data_path"] + "/train/", transform=transform)
 
